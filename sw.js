@@ -3,7 +3,7 @@
    VERSÃO 16
    ========================================== */
 
-const CACHE_NAME = 'mvi-cache-v16';
+const CACHE_NAME = 'mvi-cache-v17';
 
 const urlsToCache = [
   './',
