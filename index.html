@@ -177,6 +177,22 @@
 <label>Protocolo CAD/CIODS</label>
 <input type="text" id="protocolo" placeholder="Número do protocolo">
 
+<label for="unidadePericial">Unidade da Polícia Científica</label>
+<select id="unidadePericial">
+  <option value="">Selecione a unidade</option>
+  <option value="icpas">IC Sede – Recife</option>
+  <option value="geph">Grupo Especializado de Perícias em Homicídios (GEPH)</option>
+  <option value="afogadosdaingazeira">Afogados da Ingazeira</option>
+  <option value="arcoverde">Arcoverde</option>
+  <option value="caruaru">Caruaru</option>
+  <option value="garanhuns">Garanhuns</option>
+  <option value="nazaredamata">Nazaré da Mata</option>
+  <option value="ouricuri">Ouricuri</option>
+  <option value="palmares">Palmares</option>
+  <option value="petrolina">Petrolina</option>
+  <option value="salgueiro">Salgueiro</option>
+</select>
+
 <label>Circunscrição</label>
 <select id="circunscricao">
   <option value="">Selecione</option>
@@ -207,6 +223,252 @@
 <option value="Toritama - 129 CP">129 CP - Toritama</option>
 <option value="Vertentes - 131 CP">131 CP - Vertentes</option>
 </select>
+
+<script>
+  const seletorUnidadePericial = document.getElementById("unidadePericial");
+  const seletorCircunscricao = document.getElementById("circunscricao");
+
+  const opcoesCaruaru = Array.from(seletorCircunscricao.options)
+    .filter(opcao => opcao.value !== "");
+
+  const circunscricoesRecife = [
+    [1, "Rio Branco"],
+    [2, "Boa Vista"],
+    [3, "Joana Bezerra"],
+    [4, "Espinheiro"],
+    [5, "Casa Amarela"],
+    [6, "Cordeiro"],
+    [7, "Boa Viagem"],
+    [8, "Jordão"],
+    [9, "IPSEP"],
+    [10, "Ibura"],
+    [11, "Afogados"],
+    [12, "Jardim São Paulo"],
+    [13, "Mustardinha"],
+    [14, "Várzea"],
+    [15, "Alto do Pascoal"],
+    [16, "Água Fria"],
+    [17, "Vasco da Gama"],
+    [18, "Macaxeira"],
+    [19, "Prazeres"],
+    [20, "Jaboatão dos Guararapes"],
+    [21, "Moreno"],
+    [22, "Piedade"],
+    [23, "Cavaleiro"],
+    [24, "Varadouro"],
+    [25, "Peixinhos"],
+    [26, "Rio Doce"],
+    [27, "Abreu e Lima"],
+    [28, "Paulista"],
+    [29, "Igarassu"],
+    [30, "Itamaracá"],
+    [31, "Itapissuma"],
+    [32, "Engenho Maranguape"],
+    [33, "Cruz de Rebouças"],
+    [34, "Maria Farinha"],
+    [35, "Araçoiaba"],
+    [36, "Fernando de Noronha"],
+    [37, "Camaragibe"],
+    [38, "São Lourenço da Mata"],
+    [39, "Aldeia"],
+    [40, "Cabo de Santo Agostinho"],
+    [41, "Ponte dos Carvalhos"],
+    [42, "Ipojuca"],
+    [43, "Porto de Galinhas"]
+  ];
+
+  const opcoesRecife = [...circunscricoesRecife]
+  .sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
+  .map(([numero, nome]) => new Option(
+    `${nome} - ${numero} CP`,
+    `${nome} - ${numero} CP`
+  ));
+
+  const opcoesArcoverde = [
+  ["Alagoinha", "113 CP"],
+  ["Arcoverde", "156 CP"],
+  ["Buíque", "157 CP"],
+  ["Custódia", "159 CP"],
+  ["Ibimirim", "161 CP"],
+  ["Itaíba", "160 CP"],
+  ["Manari", "166 CP"],
+  ["Pedra", "163 CP"],
+  ["Pesqueira", "105 CP"],
+  ["Poção", "114 CP"],
+  ["Sertânia", "158 CP"],
+  ["Tupanatinga", "162 CP"],
+  ["Venturosa", "164 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+  
+  const opcoesNazareDaMata = [
+  ["Aliança", "48 CP"],
+  ["Bom Jardim", "117 CP"],
+  ["Buenos Aires", "58 CP"],
+  ["Camutanga", "60 CP"],
+  ["Carpina", "45 CP"],
+  ["Casinhas", "124 CP"],
+  ["Condado", "53 CP"],
+  ["Cumaru", "119 CP"],
+  ["Feira Nova", "122 CP"],
+  ["Ferreiros", "59 CP"],
+  ["Frei Miguelinho", "132 CP"],
+  ["Goiana", "44 CP"],
+  ["Goiana", "8 DEAM"],
+  ["Goiana", "16 DPH"],
+  ["Goiana", "5 DPRN / DENARC"],
+  ["Goiana", "11ª Delegacia Seccional"],
+  ["Itambé", "49 CP"],
+  ["Itaquitinga", "55 CP"],
+  ["João Alfredo", "120 CP"],
+  ["Lagoa do Carro", "56 CP"],
+  ["Lagoa do Itaenga", "54 CP"],
+  ["Limoeiro", "115 CP"],
+  ["Limoeiro", "16ª Delegacia Seccional"],
+  ["Macaparana", "52 CP"],
+  ["Machados", "125 CP"],
+  ["Nazaré da Mata", "50 CP"],
+  ["Orobó", "121 CP"],
+  ["Passira", "118 CP"],
+  ["Paudalho", "47 CP"],
+  ["Salgadinho", "127 CP"],
+  ["Santa Maria do Cambucá", "133 CP"],
+  ["São Vicente Ferrer", "123 CP"],
+  ["Surubim", "116 CP"],
+  ["Surubim", "7 DEAM"],
+  ["Timbaúba", "46 CP"],
+  ["Tracunhaém", "57 CP"],
+  ["Vertente do Lério", "126 CP"],
+  ["Vicência", "51 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+
+  const opcoesOuricuri = [
+  ["Araripina", "200 CP"],
+  ["Bodocó", "203 CP"],
+  ["Exu", "202 CP"],
+  ["Granito", "209 CP"],
+  ["Ipubi", "204 CP"],
+  ["Moreilândia", "208 CP"],
+  ["Ouricuri", "201 CP"],
+  ["Santa Cruz", "207 CP"],
+  ["Santa Filomena", "206 CP"],
+  ["Trindade", "205 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+
+  const opcoesPalmares = [
+  ["Água Preta", "75 CP"],
+  ["Amaraji", "66 CP"],
+  ["Barreiros", "72 CP"],
+  ["Belém de Maria", "86 CP"],
+  ["Catende", "74 CP"],
+  ["Chã de Alegria", "69 CP"],
+  ["Chã Grande", "67 CP"],
+  ["Cortês", "84 CP"],
+  ["Escada", "63 CP"],
+  ["Gameleira", "76 CP"],
+  ["Glória do Goitá", "64 CP"],
+  ["Gravatá", "62 CP"],
+  ["Jaqueira", "85 CP"],
+  ["Joaquim Nabuco", "80 CP"],
+  ["Maraial", "81 CP"],
+  ["Palmares", "70 CP"],
+  ["Pombos", "65 CP"],
+  ["Primavera", "68 CP"],
+  ["Quipapá", "77 CP"],
+  ["Ribeirão", "71 CP"],
+  ["Rio Formoso", "78 CP"],
+  ["São Benedito do Sul", "87 CP"],
+  ["São José da Coroa Grande", "82 CP"],
+  ["Sirinhaém", "73 CP"],
+  ["Tamandaré", "79 CP"],
+  ["Vitória de Santo Antão", "61 CP"],
+  ["Xexéu", "83 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+
+  const opcoesGaranhuns = [
+  ["Águas Belas", "137 CP"],
+  ["Angelim", "153 CP"],
+  ["Bom Conselho", "136 CP"],
+  ["Brejão", "154 CP"],
+  ["Caetés", "140 CP"],
+  ["Calçado", "148 CP"],
+  ["Canhotinho", "139 CP"],
+  ["Capoeiras", "142 CP"],
+  ["Correntes", "144 CP"],
+  ["Garanhuns", "134 CP"],
+  ["Garanhuns", "135 CP"],
+  ["Garanhuns", "22 DPH"],
+  ["Garanhuns", "8 DPRN"],
+  ["Garanhuns", "9 DEAM"],
+  ["Iati", "143 CP"],
+  ["Ibirajuba", "103 CP"],
+  ["Jucati", "151 CP"],
+  ["Jupi", "147 CP"],
+  ["Jurema", "146 CP"],
+  ["Lagoa do Ouro", "149 CP"],
+  ["Lajedo", "138 CP"],
+  ["Palmeirina", "152 CP"],
+  ["Panelas", "93 CP"],
+  ["Paranatama", "150 CP"],
+  ["Saloá", "145 CP"],
+  ["São João", "141 CP"],
+  ["Terezinha", "155 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+
+
+
+  const opcoesPorUnidade = {
+    caruaru: opcoesCaruaru,
+    icpas: opcoesRecife,
+    geph: opcoesRecife,
+    garanhuns: opcoesGaranhuns,
+    arcoverde: opcoesArcoverde,
+    nazaredamata: opcoesNazareDaMata,
+    ouricuri: opcoesOuricuri,
+    palmares: opcoesPalmares
+
+  };
+
+  function atualizarCircunscricoes() {
+    const unidade = seletorUnidadePericial.value;
+    const opcoes = opcoesPorUnidade[unidade];
+
+    let mensagem = "Selecione a unidade primeiro";
+    if (opcoes) {
+      mensagem = "Selecione";
+    } else if (unidade) {
+      mensagem = "Lista ainda não configurada";
+    }
+
+    seletorCircunscricao.replaceChildren(new Option(mensagem, ""));
+
+    if (opcoes) {
+      for (const opcao of opcoes) {
+        seletorCircunscricao.add(opcao.cloneNode(true));
+      }
+    }
+
+    seletorCircunscricao.disabled = !opcoes;
+  }
+
+  seletorUnidadePericial.addEventListener("change", atualizarCircunscricoes);
+  atualizarCircunscricoes();
+</script>
+
 
 <label>Data da perícia</label>
 <input type="date" id="dataPericia">
