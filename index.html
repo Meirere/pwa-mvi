@@ -396,6 +396,31 @@
   return new Option(texto, texto);
 });
 
+  const opcoesAfogadosDaIngazeira = [
+  ["Afogados da Ingazeira", "167 CP"],
+  ["Betânia", "182 CP"],
+  ["Brejinho", "174 CP"],
+  ["Calumbi", "184 CP"],
+  ["Carnaíba", "180 CP"],
+  ["Flores", "179 CP"],
+  ["Iguaraci", "171 CP"],
+  ["Ingazeira", "176 CP"],
+  ["Itapetim", "170 CP"],
+  ["Quixaba", "185 CP"],
+  ["Santa Cruz da Baixa Verde", "183 CP"],
+  ["Santa Terezinha", "172 CP"],
+  ["São José do Belmonte", "178 CP"],
+  ["São José do Egito", "168 CP"],
+  ["Serra Talhada", "177 CP"],
+  ["Solidão", "175 CP"],
+  ["Tabira", "169 CP"],
+  ["Triunfo", "181 CP"],
+  ["Tuparetama", "173 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+
   const opcoesGaranhuns = [
   ["Águas Belas", "137 CP"],
   ["Angelim", "153 CP"],
@@ -439,8 +464,8 @@
     arcoverde: opcoesArcoverde,
     nazaredamata: opcoesNazareDaMata,
     ouricuri: opcoesOuricuri,
-    palmares: opcoesPalmares
-
+    palmares: opcoesPalmares,
+    afogadosdaingazeira: opcoesAfogadosDaIngazeira
   };
 
   function atualizarCircunscricoes() {
