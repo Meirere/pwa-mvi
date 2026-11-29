@@ -783,8 +783,12 @@ const campos = document.querySelectorAll(
 campos.forEach(campo => {
   const valorSalvo = localStorage.getItem(campo.id);
 
-  if (valorSalvo !== null) {
+    if (valorSalvo !== null) {
     campo.value = valorSalvo;
+
+    if (campo.id === "unidadePericial") {
+      atualizarCircunscricoes();
+    }
   }
 
   campo.addEventListener("input", () => {
