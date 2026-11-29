@@ -1,9 +1,9 @@
 /* ==========================================
    SERVICE WORKER - MVI
-   VERSÃO 19
+   VERSÃO 20
    ========================================== */
 
-const CACHE_NAME = 'mvi-cache-v19';
+const CACHE_NAME = 'mvi-cache-v20';
 
 const urlsToCache = [
   './',
