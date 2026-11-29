@@ -132,6 +132,34 @@
       color: gray;
       font-size: 12px;
     }
+
+  
+  footer .botao-sobre {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#sobreApp {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  max-height: 85vh;
+  padding: 20px;
+  border: 0;
+  border-radius: 12px;
+  overflow: auto;
+}
+
+#sobreApp::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
   </style>
 </head>
 
@@ -674,8 +702,37 @@ Limpar dados
 </form>
 
 <footer>
-  © CTP
+  © CTP ·
+  <button type="button" class="botao-sobre"
+    onclick="document.getElementById('sobreApp').showModal()">
+    Sobre o app
+  </button>
 </footer>
+
+<dialog id="sobreApp" aria-labelledby="tituloSobreApp">
+  <h2 id="tituloSobreApp">Sobre o app</h2>
+
+  <p>
+    O formulário digital de Morte Violenta Intencional (MVI), desenvolvido
+    pelo CTP, auxilia peritos criminais no registro das informações
+    observadas durante o exame de local. O formulário funciona offline
+    e gera um PDF com os dados preenchidos.
+  </p>
+
+  <p>
+    <strong>Estatísticas de uso</strong><br>
+    O CTP contabiliza quantos PDFs são gerados por unidade da Polícia
+    Científica e por tipo de formulário. Esses totais ajudam a decidir
+    quais melhorias priorizar. Para essa contagem, o CTP recebe apenas
+    a unidade e o tipo de formulário. O nome do perito, os dados da
+    perícia e o conteúdo do PDF não são enviados ao CTP nem analisados
+    para essa finalidade.
+  </p>
+
+  <form method="dialog">
+    <button type="submit" autofocus>Fechar</button>
+  </form>
+</dialog>
 
 <script>
 
