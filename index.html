@@ -302,6 +302,20 @@
   const texto = `${nome} - ${codigo}`;
   return new Option(texto, texto);
 });
+
+  const opcoesPetrolina = [
+  ["Afrânio", "216 CP"],
+  ["Cabrobó", "211 CP"],
+  ["Dormentes", "217 CP"],
+  ["Lagoa Grande", "215 CP"],
+  ["Orocó", "212 CP"],
+  ["Petrolina", "213 CP"],
+  ["Petrolina", "214 CP"],
+  ["Santa Maria da Boa Vista", "210 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
   
   const opcoesNazareDaMata = [
   ["Aliança", "48 CP"],
@@ -421,6 +435,27 @@
   return new Option(texto, texto);
 });
 
+  const opcoesSalgueiro = [
+  ["Belém de São Francisco", "188 CP"],
+  ["Carnaubeira da Penha", "191 CP"],
+  ["Cedro", "197 CP"],
+  ["Floresta", "187 CP"],
+  ["Inajá", "165 CP"],
+  ["Itacuruba", "192 CP"],
+  ["Jatobá", "190 CP"],
+  ["Mirandiba", "196 CP"],
+  ["Parnamirim", "194 CP"],
+  ["Petrolândia", "186 CP"],
+  ["Salgueiro", "193 CP"],
+  ["Serrita", "195 CP"],
+  ["Tacaratu", "189 CP"],
+  ["Terra Nova", "199 CP"],
+  ["Verdejante", "198 CP"]
+].map(([nome, codigo]) => {
+  const texto = `${nome} - ${codigo}`;
+  return new Option(texto, texto);
+});
+
   const opcoesGaranhuns = [
   ["Águas Belas", "137 CP"],
   ["Angelim", "153 CP"],
@@ -465,7 +500,9 @@
     nazaredamata: opcoesNazareDaMata,
     ouricuri: opcoesOuricuri,
     palmares: opcoesPalmares,
-    afogadosdaingazeira: opcoesAfogadosDaIngazeira
+    afogadosdaingazeira: opcoesAfogadosDaIngazeira,
+    petrolina: opcoesPetrolina,
+    salgueiro: opcoesSalgueiro
   };
 
   function atualizarCircunscricoes() {
@@ -654,105 +691,31 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_V3FoZmY217uhwXXEuMQ0-g_ghTi8Kh2";
 
-/* =========================
-IDENTIFICADOR MENSAL
-========================= */
-
-function obterChaveMesAtual() {
-
-  const agora = new Date();
-
-  const ano = agora.getFullYear();
-
-  const mes =
-    String(agora.getMonth() + 1)
-      .padStart(2, "0");
-
-  return `${ano}-${mes}`;
-}
-
-
-function obterIdMensal() {
-
-  const mesAtual =
-    obterChaveMesAtual();
-
-  const chaveMes =
-    `${NOME_PWA}_mes_id`;
-
-  const chaveReferencia =
-    `${NOME_PWA}_mes_ref`;
-
-  const mesSalvo =
-    localStorage.getItem(chaveReferencia);
-
-  let id =
-    localStorage.getItem(chaveMes);
-
-  if (
-    !id ||
-    mesSalvo !== mesAtual
-  ) {
-
-    id = crypto.randomUUID();
-
-    localStorage.setItem(
-      chaveMes,
-      id
-    );
-
-    localStorage.setItem(
-      chaveReferencia,
-      mesAtual
-    );
-  }
-
-  return id;
-}
-
-/* =========================
-REGISTRO DE ABERTURA
-========================= */
-
-async function registrarAbertura() {
+async function registrarGeracaoPDF(unidade) {
+  if (!unidade) return;
 
   try {
-
-    const idMensal =
-      obterIdMensal();
-
-    const resposta =
-      await fetch(
-        `${SUPABASE_URL}/rest/v1/pwa_acessos`,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`,
-            "Prefer": "return=minimal"
-          },
-
-          body: JSON.stringify({
-            app: NOME_PWA,
-            id_mensal: idMensal
-          })
-        }
-      );
+    const resposta = await fetch(
+      `${SUPABASE_URL}/rest/v1/pwa_geracoes_pdf`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          tipo_formulario: NOME_PWA,
+          unidade
+        })
+      }
+    );
 
     if (!resposta.ok) {
-      throw new Error(
-        `Erro ao registrar abertura: ${resposta.status}`
-      );
+      console.warn("Registro de geração indisponível:", resposta.status);
     }
-
-  } catch (erro) {
-
-    console.warn(
-      "Não foi possível registrar a abertura da PWA.",
-      erro
-    );
+  } catch {
+    console.warn("Registro de geração indisponível.");
   }
 }
   
@@ -1035,7 +998,7 @@ function excluirFotoBIC(numero){
   botao.style.display = "block";
 }
   
-function gerarPDF() {
+async function gerarPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
 
@@ -1149,7 +1112,18 @@ for(
   );
 }
   const data = document.getElementById("dataPericia").value || document.getElementById("dataAcionamento").value || "sem_data";
-  doc.save(`morte_violenta_intencional_${data}.pdf`);
+  const unidade = document.getElementById("unidadePericial").value;
+
+try {
+  await doc.save(`morte_violenta_intencional_${data}.pdf`, {
+    returnPromise: true
+  });
+} catch {
+  alert("Não foi possível gerar o PDF.");
+  return;
+}
+
+void registrarGeracaoPDF(unidade);
 }
 
 async function limparDados() {
@@ -1371,7 +1345,7 @@ function capturarGPS() {
 }
 window.addEventListener("load", async () => {
 
-  registrarAbertura();
+  
 
   try {
     await carregarFotosBIC();
