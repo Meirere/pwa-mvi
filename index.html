@@ -176,6 +176,22 @@
 <body>
 <form id="form">
 <h2>Morte Violenta Intencional</h2>
+
+<label for="unidadePericial">Unidade da Polícia Científica</label>
+<select id="unidadePericial">
+  <option value="">Selecione a unidade</option>
+  <option value="icpas">IC Sede – Recife</option>
+  <option value="geph">Grupo Especializado de Perícias em Homicídios (GEPH)</option>
+  <option value="afogadosdaingazeira">Afogados da Ingazeira</option>
+  <option value="arcoverde">Arcoverde</option>
+  <option value="caruaru">Caruaru</option>
+  <option value="garanhuns">Garanhuns</option>
+  <option value="nazaredamata">Nazaré da Mata</option>
+  <option value="ouricuri">Ouricuri</option>
+  <option value="palmares">Palmares</option>
+  <option value="petrolina">Petrolina</option>
+  <option value="salgueiro">Salgueiro</option>
+</select>
   
 <h3>Isolamento do Local e horário de chegada</h3>
 
@@ -215,21 +231,6 @@
 <label>Protocolo CAD/CIODS</label>
 <input type="text" id="protocolo" placeholder="Número do protocolo">
 
-<label for="unidadePericial">Unidade da Polícia Científica</label>
-<select id="unidadePericial">
-  <option value="">Selecione a unidade</option>
-  <option value="icpas">IC Sede – Recife</option>
-  <option value="geph">Grupo Especializado de Perícias em Homicídios (GEPH)</option>
-  <option value="afogadosdaingazeira">Afogados da Ingazeira</option>
-  <option value="arcoverde">Arcoverde</option>
-  <option value="caruaru">Caruaru</option>
-  <option value="garanhuns">Garanhuns</option>
-  <option value="nazaredamata">Nazaré da Mata</option>
-  <option value="ouricuri">Ouricuri</option>
-  <option value="palmares">Palmares</option>
-  <option value="petrolina">Petrolina</option>
-  <option value="salgueiro">Salgueiro</option>
-</select>
 
 <label>Circunscrição</label>
 <select id="circunscricao">
@@ -1225,7 +1226,14 @@ async function limparDados() {
       alert("Não foi possível apagar as fotografias. A limpeza foi interrompida.");
       return;
     }
+    
+    const unidadeSalva = localStorage.getItem("unidadePericial");
+
     localStorage.clear();
+
+    if (unidadeSalva) {
+      localStorage.setItem("unidadePericial", unidadeSalva);
+    }
 
     if (idMensal) {
       localStorage.setItem(
