@@ -754,6 +754,14 @@ ESTATÍSTICAS DE UTILIZAÇÃO
 
 const NOME_PWA = "MVI";
 
+const PREFIXO_DADOS = "ctp_mvi_";
+
+function chaveCampo(id) {
+  return id === "unidadePericial"
+    ? id
+    : PREFIXO_DADOS + id;
+}
+
 const SUPABASE_URL =
   "https://zkbgjschdjnmbczlxqcw.supabase.co";
 
@@ -793,7 +801,7 @@ const campos = document.querySelectorAll(
 );
 
 campos.forEach(campo => {
-  const valorSalvo = localStorage.getItem(campo.id);
+  const valorSalvo = localStorage.getItem(chaveCampo(campo.id));
 
     if (valorSalvo !== null) {
     campo.value = valorSalvo;
@@ -804,7 +812,7 @@ campos.forEach(campo => {
   }
 
   campo.addEventListener("input", () => {
-    localStorage.setItem(campo.id, campo.value);
+    localStorage.setItem(chaveCampo(campo.id), campo.value);
   });
 });
 
@@ -813,18 +821,18 @@ function ativarSalvamento(seletor) {
   `${seletor} input:not([type="file"]), ${seletor} select, ${seletor} textarea`
 )
     .forEach(campo => {
-      const valorSalvo = localStorage.getItem(campo.id);
+      const valorSalvo = localStorage.getItem(chaveCampo(campo.id));
 
       if (valorSalvo !== null) {
         campo.value = valorSalvo;
       }
 
       campo.addEventListener("input", () => {
-        localStorage.setItem(campo.id, campo.value);
+        localStorage.setItem(chaveCampo(campo.id), campo.value);
       });
 
       campo.addEventListener("change", () => {
-        localStorage.setItem(campo.id, campo.value);
+        localStorage.setItem(chaveCampo(campo.id), campo.value);
       });
     });
 }
@@ -1199,63 +1207,34 @@ try {
 void registrarGeracaoPDF(unidade);
 }
 
+
 async function limparDados() {
 
   const confirmar = confirm(
-    "Tem certeza que deseja apagar todos os dados preenchidos?"
+    "Tem certeza que deseja apagar os dados desta ocorrência?"
   );
 
-  if (confirmar) {
+  if (!confirmar) return;
 
-    const chaveId =
-      `${NOME_PWA}_mes_id`;
-
-    const chaveReferencia =
-      `${NOME_PWA}_mes_ref`;
-
-    const idMensal =
-      localStorage.getItem(chaveId);
-
-    const mesReferencia =
-      localStorage.getItem(chaveReferencia);
-
-    try {
-      await apagarTodasFotosBIC();
-    } catch (erro) {
-      console.error("Erro ao limpar fotografias:", erro);
-      alert("Não foi possível apagar as fotografias. A limpeza foi interrompida.");
-      return;
-    }
-    
-    const unidadeSalva = localStorage.getItem("unidadePericial");
-
-    localStorage.clear();
-
-    if (unidadeSalva) {
-      localStorage.setItem("unidadePericial", unidadeSalva);
-    }
-
-    if (idMensal) {
-      localStorage.setItem(
-        chaveId,
-        idMensal
-      );
-    }
-
-    if (mesReferencia) {
-      localStorage.setItem(
-        chaveReferencia,
-        mesReferencia
-      );
-    }
-
-    alert(
-      "Dados apagados com sucesso."
-    );
-
-    location.reload();
+  try {
+    await apagarTodasFotosBIC();
+  } catch (erro) {
+    console.error(erro);
+    alert("Não foi possível apagar as fotografias do BIC.");
+    return;
   }
+
+  // Apagar exclusivamente os dados da ocorrência do MVI
+  Object.keys(localStorage)
+    .filter(chave => chave.startsWith(PREFIXO_DADOS))
+    .forEach(chave => localStorage.removeItem(chave));
+
+  alert("Dados apagados com sucesso.");
+
+  location.reload();
+
 }
+
 function gerarEnvolvidos() {
   const qtd = Number(document.getElementById("qtdEnvolvidos").value);
   const area = document.getElementById("areaEnvolvidos");
@@ -1405,7 +1384,7 @@ function capturarGPS() {
 
       document.getElementById("gps").value = gps;
 
-      localStorage.setItem("gps", gps);
+      localStorage.setItem(chaveCampo("gps"), gps);
     },
 
     error => {
@@ -1434,7 +1413,7 @@ window.addEventListener("load", async () => {
     alert("Não foi possível recuperar as fotografias BIC salvas.");
   }
 
-  if (localStorage.getItem("qtdEnvolvidos")) {
+  if (localStorage.getItem(chaveCampo("qtdEnvolvidos"))) {
     gerarEnvolvidos();
   }
 
