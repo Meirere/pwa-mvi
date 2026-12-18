@@ -1,9 +1,10 @@
+
 /* ==========================================
    SERVICE WORKER - MVI
-   VERSÃO 24
+   VERSÃO 25
    ========================================== */
 
-const CACHE_NAME = 'mvi-cache-v24';
+const CACHE_NAME = 'mvi-cache-v25';
 
 const urlsToCache = [
   './',
@@ -62,56 +63,44 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Não interceptar serviços externos
-  // Exemplo: Supabase
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Processar somente requisições GET
+  if (!url.href.startsWith(self.registration.scope)) {
+    return;
+  }
+
   if (request.method !== 'GET') {
     return;
   }
 
   event.respondWith((async () => {
 
-    /* ======================================
-       ABERTURA DA PWA
-       ====================================== */
+    const cache = await caches.open(CACHE_NAME);
 
-    if (request.mode === 'navigate') {
-
-      // Prioriza a página salva no dispositivo
-      const pagina = await caches.match('./index.html');
-
-      if (pagina) {
-        return pagina;
-      }
-
-      // Caso não exista cache, tenta internet
-      try {
-        return await fetch(request);
-      } catch (erro) {
-        return Response.error();
-      }
-
-    }
-
-    /* ======================================
-       ARQUIVOS DA APLICAÇÃO
-       ====================================== */
-
-    // Procurar primeiro no cache
-    const arquivo = await caches.match(request);
+    const arquivo = await cache.match(request);
 
     if (arquivo) {
       return arquivo;
     }
 
-    // Buscar na internet somente se necessário
     try {
       return await fetch(request);
     } catch (erro) {
+
+      if (request.mode === 'navigate') {
+
+        const pagina = await cache.match(
+          new URL('./index.html', self.registration.scope)
+        );
+
+        if (pagina) {
+          return pagina;
+        }
+
+      }
+
       return Response.error();
     }
 
