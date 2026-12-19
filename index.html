@@ -703,7 +703,7 @@
 </select>
 
 <button type="button" class="btn-pdf" onclick="gerarPDF()">
-Gerar PDF
+Gerar e compartilhar PDF
 </button>
 
 <button type="button" class="btn-limpar" onclick="limparDados()">
@@ -1080,131 +1080,133 @@ function excluirFotoBIC(numero){
 }
   
 async function gerarPDF() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
 
-  const nomePerito = document.getElementById("perito").value || "Não informado";
-  const matPerito = document.getElementById("matriculaPerito").value || "Não informado";
+    const nomePerito = document.getElementById("perito").value || "Não informado";
+    const matPerito = document.getElementById("matriculaPerito").value || "Não informado";
 
-  let texto = "MORTE VIOLENTA INTENCIONAL\n\n";
-  texto += `Perito responsável: ${nomePerito} (mat. ${matPerito})\n\n`;
+    let texto = "MORTE VIOLENTA INTENCIONAL\n\n";
+    texto += `Perito responsável: ${nomePerito} (mat. ${matPerito})\n\n`;
 
- document.querySelectorAll(
-  'input:not([type="file"]), select, textarea'
-).forEach(el => {
+    document.querySelectorAll(
+      'input:not([type="file"]), select, textarea'
+    ).forEach(el => {
+      if (el.id === "perito" || el.id === "matriculaPerito") return;
 
-  // Evita duplicar nome e matrícula do perito no PDF
-  if (el.id === "perito" || el.id === "matriculaPerito") {
-    return;
-  }
+      if (el.value) {
+        const label = el.previousElementSibling
+          ? el.previousElementSibling.innerText
+          : el.id;
+        texto += label + ": " + el.value + "\n\n";
+      }
+    });
 
-  if (el.value) {
-    const label = el.previousElementSibling
-      ? el.previousElementSibling.innerText
-      : el.id;
+    const linhas = doc.splitTextToSize(texto, 180);
+    let y = 10;
 
-    texto += label + ": " + el.value + "\n\n";
-  }
+    linhas.forEach(linha => {
+      if (y > 280) {
+        doc.addPage();
+        y = 10;
+      }
+      doc.text(linha, 10, y);
+      y += 7;
+    });
 
-});
+    /* FOTOS BIC NO PDF */
+    const qtdVitimas =
+      Number(document.getElementById("qtdEnvolvidos").value) || 0;
 
-  const linhas = doc.splitTextToSize(texto, 180);
-  let y = 10;
+    for (let i = 1; i <= qtdVitimas; i++) {
+      if (!fotosBIC[i]) continue;
 
-  linhas.forEach(linha => {
-    if (y > 280) {
       doc.addPage();
-      y = 10;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text(`FOTO BIC ${i}`, 105, 15, { align: "center" });
+
+      const propriedades = doc.getImageProperties(fotosBIC[i]);
+      const larguraMaxima = 180;
+      const alturaMaxima = 245;
+      let larguraFoto = larguraMaxima;
+      let alturaFoto =
+        propriedades.height * larguraFoto / propriedades.width;
+
+      if (alturaFoto > alturaMaxima) {
+        alturaFoto = alturaMaxima;
+        larguraFoto =
+          propriedades.width * alturaFoto / propriedades.height;
+      }
+
+      const x = (210 - larguraFoto) / 2;
+      doc.addImage(
+        fotosBIC[i], "JPEG", x, 25, larguraFoto, alturaFoto
+      );
     }
 
-    doc.text(linha, 10, y);
-    y += 7;
-  });
-/* =========================
-FOTOS BIC NO PDF
-========================= */
+    const data =
+      document.getElementById("dataPericia").value ||
+      document.getElementById("dataAcionamento").value ||
+      "sem_data";
 
-const qtdVitimas =
-  Number(
-    document.getElementById("qtdEnvolvidos").value
-  ) || 0;
+    const nomeArquivo = `morte_violenta_intencional_${data}.pdf`;
+    const unidade = document.getElementById("unidadePericial").value;
 
-for(
-  let i = 1;
-  i <= qtdVitimas;
-  i++
-){
+    // Gera o PDF em memória, sem iniciar um download.
+    const blob = doc.output("blob");
 
-  if(!fotosBIC[i]){
-    continue;
-  }
+    // Conta a geração do PDF mesmo se o usuário cancelar o compartilhamento.
+    void registrarGeracaoPDF(unidade);
 
-  doc.addPage();
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-
-  doc.text(
-    `FOTO BIC ${i}`,
-    105,
-    15,
-    { align:"center" }
-  );
-
-  const propriedades =
-    doc.getImageProperties(
-      fotosBIC[i]
+    const arquivo = new File(
+      [blob],
+      nomeArquivo,
+      { type: "application/pdf" }
     );
 
-  const larguraMaxima = 180;
-  const alturaMaxima = 245;
+    // Compartilhamento nativo, quando o navegador aceita arquivos.
+    if (
+      typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function" &&
+      navigator.canShare({ files: [arquivo] })
+    ) {
+      try {
+        await navigator.share({
+          files: [arquivo],
+          title: "Relatório de Morte Violenta Intencional"
+        });
+        return;
+      } catch (erroCompartilhamento) {
+        // Cancelamento voluntário não abre o visualizador nem gera erro.
+        if (erroCompartilhamento.name === "AbortError") return;
 
-  let larguraFoto = larguraMaxima;
+        console.warn(
+          "Falha no compartilhamento direto; tentando abrir o PDF:",
+          erroCompartilhamento
+        );
+      }
+    }
 
-  let alturaFoto =
-    propriedades.height *
-    larguraFoto /
-    propriedades.width;
+    // Alternativa: abre o PDF no visualizador do navegador.
+    const urlPDF = URL.createObjectURL(blob);
+    const janela = window.open(urlPDF, "_blank");
 
-  if(
-    alturaFoto >
-    alturaMaxima
-  ){
+    if (janela) {
+      setTimeout(() => URL.revokeObjectURL(urlPDF), 60000);
+    } else {
+      URL.revokeObjectURL(urlPDF);
+      alert(
+        "O compartilhamento direto não está disponível e o navegador bloqueou a abertura do PDF. " +
+        "Permita janelas para este aplicativo e tente novamente."
+      );
+    }
 
-    alturaFoto =
-      alturaMaxima;
-
-    larguraFoto =
-      propriedades.width *
-      alturaFoto /
-      propriedades.height;
+  } catch (erro) {
+    console.error("Erro ao gerar ou compartilhar o PDF:", erro);
+    alert("Não foi possível gerar o PDF. Verifique os dados e tente novamente.");
   }
-
-  const x =
-    (210 - larguraFoto) / 2;
-
-  doc.addImage(
-    fotosBIC[i],
-    "JPEG",
-    x,
-    25,
-    larguraFoto,
-    alturaFoto
-  );
-}
-  const data = document.getElementById("dataPericia").value || document.getElementById("dataAcionamento").value || "sem_data";
-  const unidade = document.getElementById("unidadePericial").value;
-
-try {
-  await doc.save(`morte_violenta_intencional_${data}.pdf`, {
-    returnPromise: true
-  });
-} catch {
-  alert("Não foi possível gerar o PDF.");
-  return;
-}
-
-void registrarGeracaoPDF(unidade);
 }
 
 
