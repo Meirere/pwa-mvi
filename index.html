@@ -686,9 +686,8 @@
 <textarea id="observacoes" placeholder="Campo livre para digitar observações específicas deste caso"></textarea>
   
 <h3>Perito e Horário do fim da perícia</h3>
-
-<label>Nome do Perito</label>
-<input type="text" id="perito">
+<label for="perito">Perito Criminal</label>
+<input type="text" id="perito" autocomplete="name">
 <label>Matrícula do Perito</label>
 <input type="text" id="matriculaPerito">
 
@@ -732,12 +731,13 @@ Limpar dados
 
   <p>
     <strong>Estatísticas de uso</strong><br>
-    O CTP contabiliza quantos PDFs são gerados por unidade da Polícia
-    Científica e por tipo de formulário. Esses totais ajudam a decidir
-    quais melhorias priorizar. Para essa contagem, o CTP recebe apenas
-    a unidade e o tipo de formulário. O nome do perito, os dados da
-    perícia e o conteúdo do PDF não são enviados ao CTP nem analisados
-    para essa finalidade.
+    O CTP contabiliza as gerações de PDF por unidade da Polícia
+    Científica, tipo de formulário e nome do perito. Essas informações
+    são utilizadas para avaliar a adesão aos aplicativos e orientar
+    melhorias. Para essa finalidade, são registrados apenas o nome
+    do perito, a unidade e o tipo de formulário. Os dados da perícia,
+    as informações das vítimas e o conteúdo do PDF não são enviados
+    nem analisados pelo CTP.
   </p>
 
   <form method="dialog">
@@ -783,7 +783,8 @@ async function registrarGeracaoPDF(unidade) {
         },
         body: JSON.stringify({
           tipo_formulario: NOME_PWA,
-          unidade
+          unidade,
+          nome_perito: document.getElementById("perito").value.trim()
         })
       }
     );
